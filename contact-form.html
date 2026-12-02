@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #9a9aa8;
+    --accent: #4f46e5;
+    --accent-soft: rgba(79, 70, 229, 0.12);
+    --border: #e4e4ec;
+    --error: #e5484d;
+    --success: #16a34a;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Inter", sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  /* ---- Animated background blobs ---- */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.5;
+    z-index: 0;
+    animation: float 14s ease-in-out infinite;
+  }
+  .blob-1 { width: 380px; height: 380px; background: #c7d2fe; top: -80px; left: -80px; }
+  .blob-2 { width: 320px; height: 320px; background: #fbcfe8; bottom: -60px; right: -60px; animation-delay: -5s; }
+  .blob-3 { width: 260px; height: 260px; background: #a5f3fc; bottom: 20%; left: 8%; animation-delay: -9s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(40px, -30px) scale(1.08); }
+    66%      { transform: translate(-30px, 25px) scale(0.94); }
+  }
+
+  /* ---- Card ---- */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 42px 36px;
+    box-shadow: 0 20px 60px rgba(23, 23, 40, 0.08);
+    animation: cardIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .card p.sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 8px 0 30px;
+    line-height: 1.5;
+  }
+
+  /* ---- Fields ---- */
+  .field { position: relative; margin-bottom: 26px; }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    background: transparent;
+    padding: 12px 2px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    resize: none;
+    transition: border-color 0.3s;
+  }
+
+  .field label {
+    position: absolute;
+    left: 2px;
+    top: 12px;
+    font-size: 15px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Floating label */
+  .field input:focus ~ label,
+  .field input.has-value ~ label,
+  .field textarea:focus ~ label,
+  .field textarea.has-value ~ label {
+    top: -14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Animated underline */
+  .field .bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .field input:focus ~ .bar,
+  .field textarea:focus ~ .bar { transform: scaleX(1); }
+
+  .field.error input,
+  .field.error textarea { border-bottom-color: var(--error); }
+  .field.error .bar { background: var(--error); }
+  .field .msg {
+    font-size: 12px;
+    color: var(--error);
+    margin-top: 6px;
+    height: 0;
+    opacity: 0;
+    transition: 0.25s;
+  }
+  .field.error .msg { height: auto; opacity: 1; }
+
+  /* Shake on error */
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    50%      { transform: translateX(6px); }
+    75%      { transform: translateX(-4px); }
+  }
+
+  /* ---- Button ---- */
+  .btn {
+    position: relative;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.25s, background 0.25s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+  }
+  .btn:active { transform: translateY(0) scale(0.98); }
+
+  /* Ripple */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(0);
+    animation: ripple 0.6s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+  /* Loading spinner */
+  .btn.loading { pointer-events: none; }
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- Success panel ---- */
+  .success {
+    text-align: center;
+    display: none;
+    animation: cardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .success.show { display: block; }
+
+  .check-svg { width: 72px; height: 72px; margin: 0 auto 18px; display: block; }
+  .check-svg circle {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 2.5;
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: draw 0.6s ease forwards;
+  }
+  .check-svg path {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: draw 0.4s 0.5s ease forwards;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .success h2 { font-size: 22px; margin-bottom: 8px; }
+  .success p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .link-btn:hover { background: var(--accent-soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="card">
+    <form id="contactForm" novalidate>
+      <h1>Get in Touch</h1>
+      <p class="sub">Have a question or want to work together? Drop us a message.</p>
+
+      <div class="field">
+        <input type="text" id="name" autocomplete="name" />
+        <label for="name">Your Name</label>
+        <span class="bar"></span>
+        <span class="msg">Please enter your name</span>
+      </div>
+
+      <div class="field">
+        <input type="email" id="email" autocomplete="email" />
+        <label for="email">Email Address</label>
+        <span class="bar"></span>
+        <span class="msg">Please enter a valid email</span>
+      </div>
+
+      <div class="field">
+        <textarea id="message" rows="4"></textarea>
+        <label for="message">Your Message</label>
+        <span class="bar"></span>
+        <span class="msg">Message must be at least 10 characters</span>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <span class="btn-text">Send Message</span>
+      </button>
+    </form>
+
+    <div class="success" id="successPanel">
+      <svg class="check-svg" viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="24"/>
+        <path d="M14 27 l8 8 l16 -16"/>
+      </svg>
+      <h2>Message Sent!</h2>
+      <p>Thanks for reaching out. We'll get back to you within 24 hours.</p>
+      <button class="link-btn" id="againBtn">Send another message</button>
+    </div>
+  </div>
+
+<script>
+  const form = document.getElementById("contactForm");
+  const successPanel = document.getElementById("successPanel");
+  const btn = document.getElementById("submitBtn");
+  const btnText = btn.querySelector(".btn-text");
+
+  // Floating labels: track if input has a value
+  document.querySelectorAll(".field input, .field textarea").forEach(el => {
+    el.addEventListener("input", () => {
+      el.classList.toggle("has-value", el.value.trim() !== "");
+      el.closest(".field").classList.remove("error");
+    });
+  });
+
+  // Ripple effect on button click
+  btn.addEventListener("click", e => {
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    const size = Math.max(rect.width, rect.height);
+    ripple.className = "ripple";
+    ripple.style.width = ripple.style.height = size + "px";
+    ripple.style.left = e.clientX - rect.left - size / 2 + "px";
+    ripple.style.top = e.clientY - rect.top - size / 2 + "px";
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+
+  // Validation helpers
+  const setError = (input, hasError) => {
+    const field = input.closest(".field");
+    field.classList.toggle("error", hasError);
+    if (hasError) {
+      field.classList.remove("shake");
+      void field.offsetWidth; // restart animation
+      field.classList.add("shake");
+    }
+  };
+
+  const validate = () => {
+    const name = document.getElementById("name");
+    const email = document.getElementById("email");
+    const message = document.getElementById("message");
+
+    const nameOk = name.value.trim().length >= 2;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    const msgOk = message.value.trim().length >= 10;
+
+    setError(name, !nameOk);
+    setError(email, !emailOk);
+    setError(message, !msgOk);
+
+    return nameOk && emailOk && msgOk;
+  };
+
+  // Submit flow: validate → loading → success
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    btn.classList.add("loading");
+    btnText.innerHTML = '<div class="spinner"></div>';
+
+    // Simulate sending (replace with real API call)
+    setTimeout(() => {
+      form.style.display = "none";
+      successPanel.classList.add("show");
+    }, 1600);
+  });
+
+  // Reset for another message
+  document.getElementById("againBtn").addEventListener("click", () => {
+    form.reset();
+    form.querySelectorAll(".has-value").forEach(el => el.classList.remove("has-value"));
+    successPanel.classList.remove("show");
+    btn.classList.remove("loading");
+    btnText.textContent = "Send Message";
+    form.style.display = "block";
+  });
+</script>
+</body>
+</html>
